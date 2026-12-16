@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>470 練習時間トラッカー</title>
+  <link rel="icon" href="./470logo.png">
+  <link rel="apple-touch-icon" href="./470logo.png">
+  <style>
+    :root {
+      --accent: #2563EB;
+      --accent-soft: #DBEAFE;
+      --accent-text: #1D4ED8;
+      --rec-main: #E11D48;
+      --rec-dark: #9F1239;
+      --rec-soft: #FFE4E6;
+      --warn-bg: #FEF3C7;
+      --warn-border: #F59E0B;
+      --warn-text: #B45309;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+      --card-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    /* ===== 春夏秋冬の季節テーマ ===== */
+    body[data-season="spring"] {
+      --bg-grad: linear-gradient(180deg, #FCE7F3 0%, #FDF2F8 32%, #E0F2FE 72%, #7DD3FC 100%);
+      --accent: #EC4899;
+      --accent-soft: #FCE7F3;
+      --accent-text: #BE185D;
+      --switch-ready: linear-gradient(180deg, #F9A8D4 0%, #EC4899 100%);
+      --switch-shadow: rgba(236, 72, 153, 0.30);
+    }
+    body[data-season="summer"] {
+      --bg-grad: linear-gradient(180deg, #0EA5E9 0%, #38BDF8 34%, #BAE6FD 68%, #0284C7 100%);
+      --accent: #0284C7;
+      --accent-soft: #E0F2FE;
+      --accent-text: #0369A1;
+      --switch-ready: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+      --switch-shadow: rgba(2, 132, 199, 0.35);
+    }
+    body[data-season="autumn"] {
+      --bg-grad: linear-gradient(180deg, #FDBA74 0%, #FED7AA 36%, #FEF3C7 68%, #FB923C 100%);
+      --accent: #EA580C;
+      --accent-soft: #FFEDD5;
+      --accent-text: #C2410C;
+      --switch-ready: linear-gradient(180deg, #FB923C 0%, #EA580C 100%);
+      --switch-shadow: rgba(234, 88, 12, 0.32);
+    }
+    body[data-season="winter"] {
+      --bg-grad: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 40%, #EFF6FF 72%, #60A5FA 100%);
+      --accent: #2563EB;
+      --accent-soft: #DBEAFE;
+      --accent-text: #1D4ED8;
+      --switch-ready: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+      --switch-shadow: rgba(37, 99, 235, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      color: var(--text-main);
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      padding: 14px 14px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body.is-recording {
+      padding-top: 56px;
+    }
+
+    /* 計測中：画面最上部に固定表示される赤いRECバー */
+    .rec-top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: linear-gradient(90deg, #E11D48, #F43F5E);
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 60;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+    }
+    body.is-recording .rec-top-bar { display: flex; }
+    .rec-top-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      animation: blink 0.9s infinite;
+    }
+
+    /* 季節壁紙レイヤー */
+    .wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .wallpaper-waves {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 180px;
+      opacity: 0.55;
+    }
+    .season-particle {
+      position: absolute;
+      top: -40px;
+      user-select: none;
+      opacity: 0.72;
+      animation-name: fallDown;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    @keyframes fallDown {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.75; }
+      90% { opacity: 0.75; }
+      100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ヘッダー */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #0F172A;
+    }
+    .badge-class {
+      background: #1B2A59;
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .season-btn {
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    .sync-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #22C55E;
+      display: inline-block;
+    }
+    .sync-dot.syncing {
+      background: #F59E0B;
+      animation: blink 0.7s infinite;
+    }
+    .sync-dot.error { background: #EF4444; }
+
+    /* メインカード */
+    .hero-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 20px 16px 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      text-align: center;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      transition: all 0.35s ease;
+      margin-bottom: 16px;
+    }
+    body.is-recording .hero-card {
+      background: rgba(255, 250, 251, 0.96);
+      border-color: var(--rec-main);
+      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.16), 0 16px 36px rgba(225, 29, 72, 0.25);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      background: #E2E8F0;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+    body.is-recording .status-pill {
+      background: var(--rec-main);
+      color: #FFFFFF;
+      animation: pulse-ring 1.5s infinite;
+    }
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #94A3B8;
+    }
+    body.is-recording .status-dot {
+      background: #FFFFFF;
+      animation: blink 0.9s infinite;
+    }
+
+    .current-menu-label {
+      font-size: 1.32rem;
+      font-weight: 900;
+      margin: 2px 0 4px;
+      color: var(--text-main);
+    }
+    body.is-recording .current-menu-label { color: var(--rec-dark); }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 3.15rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      margin: 4px 0 4px;
+      color: #94A3B8;
+    }
+    body.is-recording .timer-display { color: var(--rec-main); }
+
+    .start-time-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      min-height: 1.2em;
+      margin-bottom: 16px;
+    }
+
+    /* かわいい大きめ470ロゴ付きスイッチ */
+    .switch-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .big-switch {
+      position: relative;
+      width: 268px;
+      height: 96px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      background: var(--switch-ready);
+      box-shadow:
+        inset 0 4px 10px rgba(15, 23, 42, 0.22),
+        0 10px 24px var(--switch-shadow);
+      transition: background 0.35s ease, transform 0.12s ease, box-shadow 0.35s ease;
+      display: flex;
+      align-items: center;
+      outline: none;
+    }
+    .big-switch.on {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      box-shadow:
+        inset 0 4px 10px rgba(136, 19, 55, 0.28),
+        0 10px 26px rgba(225, 29, 72, 0.42);
+    }
+    .big-switch:active:not(:disabled) { transform: scale(0.97); }
+    .big-switch:disabled { opacity: 0.72; cursor: wait; }
+
+    .switch-text {
+      position: absolute;
+      width: 100%; left: 0;
+      font-weight: 900;
+      font-size: 1.16rem;
+      letter-spacing: 0.05em;
+      color: #FFFFFF;
+      text-shadow: 0 2px 4px rgba(15, 23, 42, 0.28);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .switch-text-off { padding-left: 72px; opacity: 1; }
+    .switch-text-on { padding-right: 72px; opacity: 0; }
+    .big-switch.on .switch-text-off { opacity: 0; }
+    .big-switch.on .switch-text-on { opacity: 1; }
+
+    .switch-knob {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow:
+        0 6px 16px rgba(15, 23, 42, 0.25),
+        inset 0 -3px 6px rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+      transform: translateX(0);
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+      border: 3px solid #FFFFFF;
+      z-index: 2;
+    }
+    .big-switch.on .switch-knob {
+      transform: translateX(172px);
+      border-color: #FFE4E6;
+    }
+    .switch-knob img, .switch-knob svg {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 海上ワンタップ「次の練習へ」 */
+    .quick-next-btn {
+      width: 100%;
+      max-width: 288px;
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 2px solid #F59E0B;
+      background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+      color: #92400E;
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.24);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease;
+    }
+    .quick-next-btn:active:not(:disabled) { transform: scale(0.97); }
+    body.is-recording .quick-next-btn { display: inline-flex; }
+
+    .switch-hint { font-size: 0.78rem; color: var(--text-sub); }
+    .cancel-link {
+      background: none;
+      border: none;
+      color: #94A3B8;
+      font-size: 0.78rem;
+      text-decoration: underline;
+      cursor: pointer;
+      display: none;
+      padding: 2px 8px;
+    }
+    body.is-recording .cancel-link { display: inline-block; }
+
+    /* 未設定アラートバナー */
+    .unassigned-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      border: 2px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 12px 14px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.16);
+      cursor: pointer;
+    }
+    .unassigned-banner.show { display: flex; }
+
+    /* カード共通 */
+    .section-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-note { font-size: 0.73rem; font-weight: 600; color: var(--text-sub); }
+    body.is-recording .sub-note { color: var(--rec-main); }
+
+    /* メニュー選択 */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .menu-btn {
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.95);
+      color: #334155;
+      border-radius: 15px;
+      padding: 12px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .menu-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+    }
+    body.is-recording .menu-btn.selected {
+      border-color: var(--rec-main);
+      background: var(--rec-soft);
+      color: var(--rec-dark);
+    }
+    .menu-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    body.is-recording .menu-btn.selected:disabled { opacity: 1; }
+
+    /* タブ */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: rgba(226, 232, 240, 0.75);
+      padding: 4px;
+      border-radius: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .add-manual-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px dashed var(--accent);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--accent-text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+    }
+    .list-item.clickable { cursor: pointer; }
+    .list-item.clickable:hover { background: rgba(241, 245, 249, 0.8); }
+    .list-item.unassigned {
+      background: rgba(254, 243, 199, 0.7);
+      border: 1.5px solid #F59E0B;
+      margin-bottom: 6px;
+      padding: 11px 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-unassigned {
+      background: #F59E0B;
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .item-sub { font-size: 0.76rem; color: #64748B; margin-top: 2px; }
+    .item-right { text-align: right; flex-shrink: 0; margin-left: 10px; }
+    .item-time {
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--accent-text);
+    }
+    .edit-tag { display: inline-block; font-size: 0.7rem; color: #64748B; margin-top: 2px; }
+
+    .total-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent-soft);
+      padding: 11px 14px;
+      border-radius: 13px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--accent-text);
+    }
+    .empty-msg { text-align: center; color: #64748B; font-size: 0.84rem; padding: 18px 0; }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 20px 18px 24px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.32);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 1.05rem; font-weight: 900; margin: 0; }
+    .modal-close {
+      border: none;
+      background: #F1F5F9;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #475569;
+      margin: 12px 0 6px;
+    }
+    .modal-menu-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .modal-chip {
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .modal-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 2px solid #E2E8F0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .btn-save {
+      width: 100%; padding: 14px;
+      border-radius: 16px; border: none;
+      background: var(--accent); color: #FFFFFF;
+      font-size: 0.96rem; font-weight: 900; cursor: pointer;
+    }
+    .btn-delete {
+      width: 100%; padding: 11px;
+      border-radius: 14px;
+      border: 1.5px solid #FDA4AF;
+      background: #FFF1F2; color: #E11D48;
+      font-size: 0.85rem; font-weight: 800; cursor: pointer;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px; left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0F172A; color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 150;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.28; }
+    }
+  </style>
+</head>
+<body data-season="winter">
+  <div id="wallpaperLayer" class="wallpaper-layer"></div>
+
+  <div class="rec-top-bar">
+    <span class="rec-top-dot"></span>
+    <span id="recTopText">計測中</span>
+  </div>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <span>⛵ 練習タイマー</span>
+        <span class="badge-class">470</span>
+      </div>
+      <div class="header-right">
+        <button id="seasonBtn" type="button" class="season-btn" onclick="cycleSeason()">❄️ 自動</button>
+        <span id="syncDot" class="sync-dot" title="同期状態"></span>
+      </div>
+    </header>
+
+    <div id="unassignedBanner" class="unassigned-banner" onclick="openFirstUnassigned()">
+      <span id="unassignedText">⚠ メニュー未設定の記録があります</span>
+      <span>設定する ›</span>
+    </div>
+
+    <section class="hero-card">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">接続中...</span>
+      </div>
+
+      <div id="currentMenuLabel" class="current-menu-label">読み込み中...</div>
+      <div id="timerDisplay" class="timer-display">00:00:00</div>
+      <div id="startTimeSub" class="start-time-sub"></div>
+
+      <div class="switch-wrapper">
+        <button id="toggleSwitch" type="button" class="big-switch" role="switch" aria-checked="false" onclick="handleSwitchClick()">
+          <span class="switch-text switch-text-off">計測スタート</span>
+          <span class="switch-text switch-text-on">計測ストップ</span>
+          <span id="switchKnob" class="switch-knob">
+            <!-- リポジトリ直下の 470logo.png を読み込み、未配置ならSVGを表示 -->
+            <img src="./470logo.png" alt="470" onerror="showFallbackLogo(this)">
+          </span>
+        </button>
+
+        <button id="quickNextBtn" type="button" class="quick-next-btn" onclick="handleQuickNext()">
+          <span>⚡ 次の練習へ（メニューあとで）</span>
+        </button>
+
+        <div id="switchHint" class="switch-hint">メニュー未選択でもタップで即スタートできます</div>
+        <button type="button" class="cancel-link" onclick="handleCancel()">押し間違いを取り消す</button>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-title">
+        <span>📋 練習メニュー（任意）</span>
+        <span id="menuSubNote" class="sub-note">タップで選択・再タップで解除</span>
+      </div>
+      <div id="menuGrid" class="menu-grid"></div>
+    </section>
+
+    <section class="section-card">
+      <div class="tabs">
+        <button id="tabToday" type="button" class="tab-btn active" onclick="switchTab('today')">今日の記録</button>
+        <button id="tabHistory" type="button" class="tab-btn" onclick="switchTab('history')">修正・追加</button>
+        <button id="tabSummary" type="button" class="tab-btn" onclick="switchTab('summary')">累計</button>
+      </div>
+      <div id="panelToday"></div>
+      <div id="panelHistory" style="display:none;"></div>
+      <div id="panelSummary" style="display:none;"></div>
+    </section>
+  </div>
+
+  <!-- 陸での修正・手動追加モーダル -->
+  <div id="editModal" class="modal-backdrop" onclick="handleModalBackdrop(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">記録を修正</h3>
+        <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <label class="form-label">練習メニューを選ぶ</label>
+      <div id="modalMenuChips" class="modal-menu-chips"></div>
+
+      <label class="form-label" for="editDate">日付</label>
+      <input id="editDate" type="date" class="form-input">
+
+      <div class="time-row">
+        <div>
+          <label class="form-label" for="editStart">開始時刻</label>
+          <input id="editStart" type="time" class="form-input">
+        </div>
+        <div>
+          <label class="form-label" for="editEnd">終了時刻</label>
+          <input id="editEnd" type="time" class="form-input">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="modalSaveBtn" type="button" class="btn-save" onclick="saveModal()">この内容で保存</button>
+        <button id="modalDeleteBtn" type="button" class="btn-delete" onclick="deleteFromModal()">この記録を削除</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ★ここにGASの「ウェブアプリURL（/exec で終わるURL）」を貼り付けてください
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx96rsUK4Gjg09YPbhppGIbsQ2SvvmB3HnvEoF0xXYCseSRMAlUNTiHg2bQzElgryyS/exec';
+
+    let appState = null;
+    let selectedMenu = '';
+    let serverTimeOffset = 0;
+    let isBusy = false;
+    let logsById = {};
+    let modalMode = 'edit';
+    let modalEditId = '';
+    let modalSelectedMenu = '';
+    let savedPasscode = localStorage.getItem('yacht470_passcode') || '';
+
+    const SEASONS = ['auto', 'spring', 'summer', 'autumn', 'winter'];
+    const SEASON_META = {
+      spring: { icon: '🌸', label: '春', particles: ['🌸', '✿', '💮'], wave1: '#93C5FD', wave2: '#38BDF8' },
+      summer: { icon: '🌻', label: '夏', particles: ['✨', '☁️', '☀️'], wave1: '#0EA5E9', wave2: '#0369A1' },
+      autumn: { icon: '🍁', label: '秋', particles: ['🍁', '🍂', '🌾'], wave1: '#F97316', wave2: '#EA580C' },
+      winter: { icon: '❄️', label: '冬', particles: ['❄️', '❅', '✨'], wave1: '#60A5FA', wave2: '#2563EB' }
+    };
+    let seasonPref = localStorage.getItem('yacht470_season') || 'auto';
+
+    window.addEventListener('load', () => {
+      applySeasonTheme();
+      if (!GAS_API_URL || GAS_API_URL.includes('貼り付け')) {
+        document.getElementById('statusText').textContent = '初期設定が必要です';
+        document.getElementById('currentMenuLabel').textContent = 'GAS_API_URLを設定してください';
+        setSyncState('error');
+        return;
+      }
+      fetchState(false);
+      setInterval(updateTimerTick, 1000);
+      setInterval(() => {
+        if (!isBusy && !document.hidden) fetchState(true);
+      }, 8000);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !isBusy) fetchState(true);
+    });
+
+    function showFallbackLogo(imgEl) {
+      imgEl.parentElement.innerHTML = `
+        <svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="42" rx="54" ry="37" fill="none" stroke="#1B2A59" stroke-width="3.2"/>
+          <circle cx="60" cy="42" r="35" fill="none" stroke="#1B2A59" stroke-width="2.6"/>
+          <text x="60" y="45" text-anchor="middle" font-family="sans-serif" font-weight="900" font-style="italic" font-size="31" fill="#1B2A59">470</text>
+          <g fill="none" stroke="#1B2A59" stroke-width="2.2">
+            <circle cx="44" cy="56" r="7.5"/><circle cx="60" cy="56" r="7.5"/><circle cx="76" cy="56" r="7.5"/>
+            <circle cx="52" cy="63" r="7.5"/><circle cx="68" cy="63" r="7.5"/>
+          </g>
+        </svg>`;
+    }
+
+    /* ===== GAS API 通信（CORS回避版） ===== */
+    async function fetchState(silent) {
+      setSyncState('syncing');
+      try {
+        const url = `${GAS_API_URL}?action=state&passcode=${encodeURIComponent(savedPasscode)}&t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const json = await res.json();
+        if (!json.ok) {
+          if (json.error === 'AUTH_REQUIRED') {
+            if (promptPasscode()) return fetchState(false);
+          }
+          throw new Error(json.error || '取得エラー');
+        }
+        setSyncState('ok');
+        applyState(json.state);
+      } catch (err) {
+        setSyncState('error');
+        if (!silent) showToast('通信エラー：電波状況を確認してください');
+      }
+    }
+
+    async function callApiPost(bodyObj) {
+      isBusy = true;
+      setSyncState('syncing');
+      document.getElementById('toggleSwitch').disabled = true;
+      document.getElementById('quickNextBtn').disabled = true;
+
+      try {
+        const payload = Object.assign({ passcode: savedPasscode }, bodyObj);
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          if (json.error === 'AUTH_REQUIRED') {
+            isBusy = false;
+            if (promptPasscode()) return callApiPost(bodyObj);
+          }
+          throw new Error(json.error || '送信エラー');
+        }
+        isBusy = false;
+        setSyncState('ok');
+        applyState(json.state);
+      } catch (err) {
+        isBusy = false;
+        setSyncState('error');
+        renderUI();
+        showToast(err.message || '送信に失敗しました。もう一度押してください');
+      }
+    }
+
+    function promptPasscode() {
+      const input = prompt('部内合言葉（パスコード）を入力してください');
+      if (input === null) return false;
+      savedPasscode = input.trim();
+      localStorage.setItem('yacht470_passcode', savedPasscode);
+      return true;
+    }
+
+    /* ===== 季節壁紙 ===== */
+    function detectCurrentSeason() {
+      const m = new Date().getMonth() + 1;
+      if (m >= 3 && m <= 5) return 'spring';
+      if (m >= 6 && m <= 8) return 'summer';
+      if (m >= 9 && m <= 11) return 'autumn';
+      return 'winter';
+    }
+
+    function cycleSeason() {
+      const idx = SEASONS.indexOf(seasonPref);
+      seasonPref = SEASONS[(idx + 1) % SEASONS.length];
+      localStorage.setItem('yacht470_season', seasonPref);
+      applySeasonTheme();
+      const actual = seasonPref === 'auto' ? detectCurrentSeason() : seasonPref;
+      showToast(seasonPref === 'auto'
+        ? `季節テーマ：自動（${SEASON_META[actual].label}）`
+        : `季節テーマ：${SEASON_META[actual].icon} ${SEASON_META[actual].label}`);
+    }
+
+    function applySeasonTheme() {
+      const actual = seasonPref === 'auto' ? detectCurrentSeason() : seasonPref;
+      const meta = SEASON_META[actual];
+      document.body.setAttribute('data-season', actual);
+      document.getElementById('seasonBtn').textContent =
+        seasonPref === 'auto' ? `${meta.icon} 自動` : `${meta.icon} ${meta.label}`;
+
+      const layer = document.getElementById('wallpaperLayer');
+      let html = '';
+      for (let i = 0; i < 14; i++) {
+        const icon = meta.particles[i % meta.particles.length];
+        const left = (i * 7.3 + (i % 3) * 2) % 96;
+        const size = 14 + (i % 4) * 5;
+        const dur = 10 + (i % 5) * 3;
+        const delay = -(i * 1.9);
+        html += `<span class="season-particle" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;">${icon}</span>`;
+      }
+
+      let horizonExtra = '';
+      if (actual === 'summer') {
+        horizonExtra = `
+          <circle cx="330" cy="48" r="24" fill="#FEF08A" opacity="0.85"/>
+          <g fill="#FFFFFF" opacity="0.72">
+            <circle cx="70" cy="70" r="26"/><circle cx="96" cy="56" r="32"/><circle cx="126" cy="72" r="24"/>
+          </g>`;
+      } else if (actual === 'autumn') {
+        horizonExtra = `<circle cx="200" cy="95" r="46" fill="#FDE047" opacity="0.65"/>`;
+      } else if (actual === 'spring') {
+        horizonExtra = `<circle cx="320" cy="52" r="22" fill="#FBCFE8" opacity="0.7"/>`;
+      }
+
+      html += `
+        <svg class="wallpaper-waves" viewBox="0 0 400 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          ${horizonExtra}
+          <path d="M0,115 C75,85 150,145 230,115 C300,90 355,130 400,110 L400,180 L0,180 Z" fill="${meta.wave1}" opacity="0.55"/>
+          <path d="M0,138 C90,115 170,165 265,138 C330,120 370,150 400,136 L400,180 L0,180 Z" fill="${meta.wave2}" opacity="0.65"/>
+        </svg>`;
+      layer.innerHTML = html;
+    }
+
+    /* ===== 状態反映＆UI描画 ===== */
+    function applyState(state) {
+      appState = state;
+      serverTimeOffset = state.serverNowMs - Date.now();
+      logsById = {};
+      (state.todayLogs || []).forEach(l => { logsById[l.id] = l; });
+      (state.recentLogs || []).forEach(l => { logsById[l.id] = l; });
+
+      if (state.activeSession) {
+        selectedMenu = state.activeSession.menu === '未設定' ? '' : state.activeSession.menu;
+      }
+      renderUI();
+      if (state.notice) showToast(state.notice);
+    }
+
+    function renderUI() {
+      if (!appState) return;
+      const isRec = Boolean(appState.activeSession);
+      document.body.classList.toggle('is-recording', isRec);
+
+      const statusText = document.getElementById('statusText');
+      const menuLabel = document.getElementById('currentMenuLabel');
+      const startSub = document.getElementById('startTimeSub');
+      const sw = document.getElementById('toggleSwitch');
+      const hint = document.getElementById('switchHint');
+      const menuSubNote = document.getElementById('menuSubNote');
+      const quickNextBtn = document.getElementById('quickNextBtn');
+
+      if (isRec) {
+        const activeMenu = appState.activeSession.menu;
+        statusText.textContent = '計測中！';
+        menuLabel.textContent = activeMenu === '未設定' ? 'メニュー未設定（あとで選択）' : activeMenu;
+        startSub.textContent = `開始時刻：${appState.activeSession.startText}`;
+        sw.classList.add('on');
+        sw.setAttribute('aria-checked', 'true');
+        hint.textContent = 'スイッチで終了 ／ 黄色ボタンで次の練習へ';
+        menuSubNote.textContent = '計測中は誤操作防止のためロック中';
+      } else {
+        statusText.textContent = '待機中';
+        menuLabel.textContent = selectedMenu || 'メニュー未選択（そのまま開始OK）';
+        startSub.textContent = selectedMenu ? `「${selectedMenu}」でスタート準備OK` : '海上で急ぐときはこのままスイッチを押せます';
+        sw.classList.remove('on');
+        sw.setAttribute('aria-checked', 'false');
+        hint.textContent = '470スイッチをタップして計測スタート';
+        menuSubNote.textContent = 'タップで選択・再タップで解除';
+        document.getElementById('timerDisplay').textContent = '00:00:00';
+      }
+
+      sw.disabled = isBusy;
+      quickNextBtn.disabled = isBusy;
+
+      const banner = document.getElementById('unassignedBanner');
+      if (appState.unassignedCount > 0) {
+        document.getElementById('unassignedText').textContent =
+          `⚠ メニュー未設定の記録が ${appState.unassignedCount} 件あります`;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+
+      updateTimerTick();
+      renderMenus(isRec);
+      renderTodayLogs();
+      renderHistoryLogs();
+      renderSummary();
+    }
+
+    function updateTimerTick() {
+      if (!appState || !appState.activeSession) return;
+      const nowMs = Date.now() + serverTimeOffset;
+      const diffSec = Math.max(0, Math.floor((nowMs - appState.activeSession.startMs) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const s = String(diffSec % 60).padStart(2, '0');
+      const timeStr = `${h}:${m}:${s}`;
+      document.getElementById('timerDisplay').textContent = timeStr;
+      document.getElementById('recTopText').textContent =
+        `計測中：${appState.activeSession.menu}（${timeStr}）`;
+    }
+
+    function renderMenus(isRec) {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      appState.menus.forEach(menu => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = isRec
+          ? (appState.activeSession && appState.activeSession.menu === menu)
+          : (selectedMenu === menu);
+        btn.className = 'menu-btn' + (isSelected ? ' selected' : '');
+        btn.textContent = menu;
+        btn.disabled = isRec || isBusy;
+        btn.onclick = () => {
+          selectedMenu = (selectedMenu === menu) ? '' : menu;
+          renderUI();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLogCard(log, showDate) {
+      const cls = 'list-item clickable' + (log.isUnassigned ? ' unassigned' : '');
+      const badge = log.isUnassigned ? '<span class="pill-unassigned">未設定・タップで選択</span>' : '';
+      const datePart = showDate ? `${log.dateLabel} ` : '';
+      return `
+        <div class="${cls}" onclick="openEditModal('${escapeAttr(log.id)}')">
+          <div>
+            <div class="item-name">${escapeHtml(log.menu)} ${badge}</div>
+            <div class="item-sub">${datePart}${log.startTimeStr} 〜 ${log.endTimeStr}</div>
+          </div>
+          <div class="item-right">
+            <div class="item-time">${log.durationText}</div>
+            <span class="edit-tag">タップで修正 ›</span>
+          </div>
+        </div>`;
+    }
+
+    function renderTodayLogs() {
+      const el = document.getElementById('panelToday');
+      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 計測忘れを手動で追加する</button>`;
+      if (!appState.todayLogs || appState.todayLogs.length === 0) {
+        el.innerHTML = addBtn + '<div class="empty-msg">今日の完了記録はまだありません</div>';
+        return;
+      }
+      el.innerHTML = addBtn + appState.todayLogs.map(l => renderLogCard(l, false)).join('');
+    }
+
+    function renderHistoryLogs() {
+      const el = document.getElementById('panelHistory');
+      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 計測忘れを手動で追加する</button>`;
+      if (!appState.recentLogs || appState.recentLogs.length === 0) {
+        el.innerHTML = addBtn + '<div class="empty-msg">記録がまだありません</div>';
+        return;
+      }
+      el.innerHTML = addBtn + appState.recentLogs.map(l => renderLogCard(l, true)).join('');
+    }
+
+    function renderSummary() {
+      const el = document.getElementById('panelSummary');
+      const header = `
+        <div class="total-banner">
+          <span>全体累計（${appState.totalCount}回）</span>
+          <span>${appState.totalTimeDisplay}</span>
+        </div>`;
+      const rows = appState.summary.map(item => `
+        <div class="list-item">
+          <div>
+            <div class="item-name">${escapeHtml(item.menu)}</div>
+            <div class="item-sub">${item.count}回実施（${item.hours}時間）</div>
+          </div>
+          <div class="item-right">
+            <div class="item-time">${item.timeText}</div>
+          </div>
+        </div>`).join('');
+      el.innerHTML = header + rows;
+    }
+
+    /* ===== メイン操作 ===== */
+    function handleSwitchClick() {
+      if (isBusy || !appState) return;
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (!appState.activeSession) {
+        callApiPost({ action: 'start', menuName: selectedMenu || '未設定' });
+      } else {
+        callApiPost({ action: 'stop' });
+      }
+    }
+
+    function handleQuickNext() {
+      if (isBusy || !appState || !appState.activeSession) return;
+      if (navigator.vibrate) navigator.vibrate([25, 40, 25]);
+      callApiPost({ action: 'quickNext' });
+    }
+
+    function handleCancel() {
+      if (isBusy || !appState || !appState.activeSession) return;
+      if (!confirm(`「${appState.activeSession.menu}」の計測を記録せず取り消しますか？`)) return;
+      callApiPost({ action: 'cancel' });
+    }
+
+    /* ===== モーダル ===== */
+    function openFirstUnassigned() {
+      const target = (appState.recentLogs || []).find(l => l.isUnassigned);
+      if (target) openEditModal(target.id);
+      else switchTab('history');
+    }
+
+    function openEditModal(id) {
+      const log = logsById[id];
+      if (!log) return;
+      modalMode = 'edit';
+      modalEditId = id;
+      modalSelectedMenu = log.isUnassigned ? '' : log.menu;
+
+      document.getElementById('modalTitle').textContent =
+        log.isUnassigned ? 'メニューを選んで確定' : '記録を修正';
+      document.getElementById('editDate').value = log.dateStr;
+      document.getElementById('editStart').value = log.startTimeStr;
+      document.getElementById('editEnd').value = log.endTimeStr;
+      document.getElementById('modalDeleteBtn').style.display = 'block';
+
+      renderModalMenuChips();
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function openAddModal() {
+      modalMode = 'add';
+      modalEditId = '';
+      modalSelectedMenu = selectedMenu || (appState.menus[0] || '');
+
+      const now = new Date();
+      const endH = String(now.getHours()).padStart(2, '0');
+      const endM = String(now.getMinutes()).padStart(2, '0');
+      const prev = new Date(now.getTime() - 30 * 60000);
+      const startH = String(prev.getHours()).padStart(2, '0');
+      const startM = String(prev.getMinutes()).padStart(2, '0');
+
+      document.getElementById('modalTitle').textContent = '計測忘れを手動で追加';
+      document.getElementById('editDate').value = appState.todayStr || '';
+      document.getElementById('editStart').value = `${startH}:${startM}`;
+      document.getElementById('editEnd').value = `${endH}:${endM}`;
+      document.getElementById('modalDeleteBtn').style.display = 'none';
+
+      renderModalMenuChips();
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function renderModalMenuChips() {
+      const box = document.getElementById('modalMenuChips');
+      box.innerHTML = '';
+      appState.menus.forEach(menu => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'modal-chip' + (modalSelectedMenu === menu ? ' active' : '');
+        btn.textContent = menu;
+        btn.onclick = () => {
+          modalSelectedMenu = menu;
+          renderModalMenuChips();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function saveModal() {
+      if (isBusy) return;
+      const dateStr = document.getElementById('editDate').value;
+      const startTimeStr = document.getElementById('editStart').value;
+      const endTimeStr = document.getElementById('editEnd').value;
+
+      if (!modalSelectedMenu) return showToast('練習メニューを1つ選んでください');
+      if (!dateStr || !startTimeStr || !endTimeStr) return showToast('日付と開始・終了時刻を入力してください');
+      if (endTimeStr <= startTimeStr) return showToast('終了時刻は開始時刻より後にしてください');
+
+      const payload = {
+        id: modalEditId,
+        menu: modalSelectedMenu,
+        dateStr: dateStr,
+        startTimeStr: startTimeStr,
+        endTimeStr: endTimeStr
+      };
+      closeModal();
+      callApiPost({ action: modalMode === 'edit' ? 'update' : 'add', payload: payload });
+    }
+
+    function deleteFromModal() {
+      if (isBusy || modalMode !== 'edit') return;
+      if (!confirm('この練習記録を完全に削除しますか？')) return;
+      const id = modalEditId;
+      closeModal();
+      callApiPost({ action: 'delete', id: id });
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').classList.remove('open');
+    }
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'editModal') closeModal();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+      document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+      document.getElementById('tabSummary').classList.toggle('active', tab === 'summary');
+      document.getElementById('panelToday').style.display = tab === 'today' ? 'block' : 'none';
+      document.getElementById('panelHistory').style.display = tab === 'history' ? 'block' : 'none';
+      document.getElementById('panelSummary').style.display = tab === 'summary' ? 'block' : 'none';
+    }
+
+    function setSyncState(state) {
+      const dot = document.getElementById('syncDot');
+      dot.classList.toggle('syncing', state === 'syncing');
+      dot.classList.toggle('error', state === 'error');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
