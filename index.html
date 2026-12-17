@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>470 練習時間トラッカー</title>
+  <title>470 練習タイマー</title>
   <link rel="icon" href="./470logo.png">
   <link rel="apple-touch-icon" href="./470logo.png">
   <style>
@@ -22,7 +22,6 @@
       --card-bg: rgba(255, 255, 255, 0.88);
     }
 
-    /* ===== 春夏秋冬の季節テーマ ===== */
     body[data-season="spring"] {
       --bg-grad: linear-gradient(180deg, #FCE7F3 0%, #FDF2F8 32%, #E0F2FE 72%, #7DD3FC 100%);
       --accent: #EC4899;
@@ -68,15 +67,12 @@
       color: var(--text-main);
       background: var(--bg-grad);
       background-attachment: fixed;
-      padding: 14px 14px 60px;
+      padding: 14px 14px 56px;
       position: relative;
       overflow-x: hidden;
     }
-    body.is-recording {
-      padding-top: 56px;
-    }
+    body.is-recording { padding-top: 56px; }
 
-    /* 計測中：画面最上部に固定表示される赤いRECバー */
     .rec-top-bar {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -100,7 +96,6 @@
       animation: blink 0.9s infinite;
     }
 
-    /* 季節壁紙レイヤー */
     .wallpaper-layer {
       position: fixed;
       inset: 0;
@@ -137,7 +132,6 @@
       z-index: 2;
     }
 
-    /* ヘッダー */
     .header {
       display: flex;
       align-items: center;
@@ -192,7 +186,6 @@
     }
     .sync-dot.error { background: #EF4444; }
 
-    /* メインカード */
     .hero-card {
       background: var(--card-bg);
       backdrop-filter: blur(12px);
@@ -215,13 +208,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 16px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       background: #E2E8F0;
       color: #475569;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     body.is-recording .status-pill {
       background: var(--rec-main);
@@ -229,7 +222,7 @@
       animation: pulse-ring 1.5s infinite;
     }
     .status-dot {
-      width: 10px; height: 10px;
+      width: 9px; height: 9px;
       border-radius: 50%;
       background: #94A3B8;
     }
@@ -239,7 +232,7 @@
     }
 
     .current-menu-label {
-      font-size: 1.32rem;
+      font-size: 1.35rem;
       font-weight: 900;
       margin: 2px 0 4px;
       color: var(--text-main);
@@ -248,23 +241,23 @@
 
     .timer-display {
       font-variant-numeric: tabular-nums;
-      font-size: 3.15rem;
+      font-size: 3.2rem;
       font-weight: 900;
       letter-spacing: 0.04em;
       line-height: 1.1;
-      margin: 4px 0 4px;
+      margin: 4px 0 6px;
       color: #94A3B8;
     }
     body.is-recording .timer-display { color: var(--rec-main); }
 
     .start-time-sub {
       font-size: 0.8rem;
+      font-weight: 700;
       color: var(--text-sub);
-      min-height: 1.2em;
-      margin-bottom: 16px;
+      min-height: 1.1em;
+      margin-bottom: 14px;
     }
 
-    /* かわいい大きめ470ロゴ付きスイッチ */
     .switch-wrapper {
       display: flex;
       flex-direction: column;
@@ -301,8 +294,8 @@
       position: absolute;
       width: 100%; left: 0;
       font-weight: 900;
-      font-size: 1.16rem;
-      letter-spacing: 0.05em;
+      font-size: 1.2rem;
+      letter-spacing: 0.06em;
       color: #FFFFFF;
       text-shadow: 0 2px 4px rgba(15, 23, 42, 0.28);
       pointer-events: none;
@@ -340,29 +333,27 @@
       display: block;
     }
 
-    /* 海上ワンタップ「次の練習へ」 */
     .quick-next-btn {
       width: 100%;
-      max-width: 288px;
-      padding: 15px 18px;
+      max-width: 268px;
+      padding: 14px 18px;
       border-radius: 18px;
       border: 2px solid #F59E0B;
       background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
       color: #92400E;
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(245, 158, 11, 0.24);
       display: none;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       transition: transform 0.12s ease;
     }
     .quick-next-btn:active:not(:disabled) { transform: scale(0.97); }
     body.is-recording .quick-next-btn { display: inline-flex; }
 
-    .switch-hint { font-size: 0.78rem; color: var(--text-sub); }
     .cancel-link {
       background: none;
       border: none;
@@ -375,7 +366,6 @@
     }
     body.is-recording .cancel-link { display: inline-block; }
 
-    /* 未設定アラートバナー */
     .unassigned-banner {
       display: none;
       align-items: center;
@@ -384,17 +374,16 @@
       background: var(--warn-bg);
       border: 2px solid var(--warn-border);
       color: var(--warn-text);
-      padding: 12px 14px;
-      border-radius: 18px;
+      padding: 11px 14px;
+      border-radius: 16px;
       margin-bottom: 14px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 800;
       box-shadow: 0 6px 16px rgba(245, 158, 11, 0.16);
       cursor: pointer;
     }
     .unassigned-banner.show { display: flex; }
 
-    /* カード共通 */
     .section-card {
       background: var(--card-bg);
       backdrop-filter: blur(12px);
@@ -406,18 +395,12 @@
       border: 1px solid rgba(255, 255, 255, 0.8);
     }
     .section-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #334155;
       margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
-    .sub-note { font-size: 0.73rem; font-weight: 600; color: var(--text-sub); }
-    body.is-recording .sub-note { color: var(--rec-main); }
 
-    /* メニュー選択 */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -451,7 +434,6 @@
     .menu-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     body.is-recording .menu-btn.selected:disabled { opacity: 1; }
 
-    /* タブ */
     .tabs {
       display: flex;
       gap: 6px;
@@ -479,7 +461,7 @@
 
     .add-manual-btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 14px;
       border: 2px dashed var(--accent);
       background: rgba(255, 255, 255, 0.8);
@@ -519,19 +501,25 @@
     .pill-unassigned {
       background: #F59E0B;
       color: #FFFFFF;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       padding: 2px 7px;
       border-radius: 999px;
     }
     .item-sub { font-size: 0.76rem; color: #64748B; margin-top: 2px; }
-    .item-right { text-align: right; flex-shrink: 0; margin-left: 10px; }
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: 10px;
+    }
     .item-time {
       font-variant-numeric: tabular-nums;
       font-weight: 900;
       font-size: 0.92rem;
       color: var(--accent-text);
     }
-    .edit-tag { display: inline-block; font-size: 0.7rem; color: #64748B; margin-top: 2px; }
+    .chevron { color: #94A3B8; font-size: 1rem; font-weight: 700; }
 
     .total-banner {
       display: flex;
@@ -547,7 +535,6 @@
     }
     .empty-msg { text-align: center; color: #64748B; font-size: 0.84rem; padding: 18px 0; }
 
-    /* モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -574,9 +561,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .modal-title { font-size: 1.05rem; font-weight: 900; margin: 0; }
+    .modal-title { font-size: 1.02rem; font-weight: 900; margin: 0; }
     .modal-close {
       border: none;
       background: #F1F5F9;
@@ -588,7 +575,7 @@
     }
     .form-label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #475569;
       margin: 12px 0 6px;
@@ -639,13 +626,12 @@
       font-size: 0.85rem; font-weight: 800; cursor: pointer;
     }
 
-    /* トースト通知 */
     .toast {
       position: fixed;
       bottom: 20px; left: 50%;
       transform: translateX(-50%) translateY(90px);
       background: #0F172A; color: #FFFFFF;
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.84rem; font-weight: 700;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
@@ -685,56 +671,52 @@
       </div>
       <div class="header-right">
         <button id="seasonBtn" type="button" class="season-btn" onclick="cycleSeason()">❄️ 自動</button>
-        <span id="syncDot" class="sync-dot" title="同期状態"></span>
+        <span id="syncDot" class="sync-dot"></span>
       </div>
     </header>
 
+    <!-- 10日未満の未指定があるときだけ表示（確定したら自動で消える） -->
     <div id="unassignedBanner" class="unassigned-banner" onclick="openFirstUnassigned()">
-      <span id="unassignedText">⚠ メニュー未設定の記録があります</span>
-      <span>設定する ›</span>
+      <span id="unassignedText">⚠ 未指定の記録</span>
+      <span>選択 ›</span>
     </div>
 
     <section class="hero-card">
       <div class="status-pill">
         <span class="status-dot"></span>
-        <span id="statusText">接続中...</span>
+        <span id="statusText">接続中</span>
       </div>
 
-      <div id="currentMenuLabel" class="current-menu-label">読み込み中...</div>
+      <div id="currentMenuLabel" class="current-menu-label">未指定</div>
       <div id="timerDisplay" class="timer-display">00:00:00</div>
       <div id="startTimeSub" class="start-time-sub"></div>
 
       <div class="switch-wrapper">
         <button id="toggleSwitch" type="button" class="big-switch" role="switch" aria-checked="false" onclick="handleSwitchClick()">
-          <span class="switch-text switch-text-off">計測スタート</span>
-          <span class="switch-text switch-text-on">計測ストップ</span>
+          <span class="switch-text switch-text-off">スタート</span>
+          <span class="switch-text switch-text-on">ストップ</span>
           <span id="switchKnob" class="switch-knob">
-            <!-- リポジトリ直下の 470logo.png を読み込み、未配置ならSVGを表示 -->
             <img src="./470logo.png" alt="470" onerror="showFallbackLogo(this)">
           </span>
         </button>
 
         <button id="quickNextBtn" type="button" class="quick-next-btn" onclick="handleQuickNext()">
-          <span>⚡ 次の練習へ（メニューあとで）</span>
+          <span>⚡ 次の練習へ</span>
         </button>
 
-        <div id="switchHint" class="switch-hint">メニュー未選択でもタップで即スタートできます</div>
-        <button type="button" class="cancel-link" onclick="handleCancel()">押し間違いを取り消す</button>
+        <button type="button" class="cancel-link" onclick="handleCancel()">取り消す</button>
       </div>
     </section>
 
     <section class="section-card">
-      <div class="section-title">
-        <span>📋 練習メニュー（任意）</span>
-        <span id="menuSubNote" class="sub-note">タップで選択・再タップで解除</span>
-      </div>
+      <div class="section-title">練習メニュー</div>
       <div id="menuGrid" class="menu-grid"></div>
     </section>
 
     <section class="section-card">
       <div class="tabs">
-        <button id="tabToday" type="button" class="tab-btn active" onclick="switchTab('today')">今日の記録</button>
-        <button id="tabHistory" type="button" class="tab-btn" onclick="switchTab('history')">修正・追加</button>
+        <button id="tabToday" type="button" class="tab-btn active" onclick="switchTab('today')">今日</button>
+        <button id="tabHistory" type="button" class="tab-btn" onclick="switchTab('history')">履歴</button>
         <button id="tabSummary" type="button" class="tab-btn" onclick="switchTab('summary')">累計</button>
       </div>
       <div id="panelToday"></div>
@@ -743,15 +725,14 @@
     </section>
   </div>
 
-  <!-- 陸での修正・手動追加モーダル -->
   <div id="editModal" class="modal-backdrop" onclick="handleModalBackdrop(event)">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="modalTitle" class="modal-title">記録を修正</h3>
+        <h3 id="modalTitle" class="modal-title">編集</h3>
         <button type="button" class="modal-close" onclick="closeModal()">✕</button>
       </div>
 
-      <label class="form-label">練習メニューを選ぶ</label>
+      <label class="form-label">メニュー</label>
       <div id="modalMenuChips" class="modal-menu-chips"></div>
 
       <label class="form-label" for="editDate">日付</label>
@@ -759,18 +740,18 @@
 
       <div class="time-row">
         <div>
-          <label class="form-label" for="editStart">開始時刻</label>
+          <label class="form-label" for="editStart">開始</label>
           <input id="editStart" type="time" class="form-input">
         </div>
         <div>
-          <label class="form-label" for="editEnd">終了時刻</label>
+          <label class="form-label" for="editEnd">終了</label>
           <input id="editEnd" type="time" class="form-input">
         </div>
       </div>
 
       <div class="modal-actions">
-        <button id="modalSaveBtn" type="button" class="btn-save" onclick="saveModal()">この内容で保存</button>
-        <button id="modalDeleteBtn" type="button" class="btn-delete" onclick="deleteFromModal()">この記録を削除</button>
+        <button id="modalSaveBtn" type="button" class="btn-save" onclick="saveModal()">保存</button>
+        <button id="modalDeleteBtn" type="button" class="btn-delete" onclick="deleteFromModal()">削除</button>
       </div>
     </div>
   </div>
@@ -803,8 +784,8 @@
     window.addEventListener('load', () => {
       applySeasonTheme();
       if (!GAS_API_URL || GAS_API_URL.includes('貼り付け')) {
-        document.getElementById('statusText').textContent = '初期設定が必要です';
-        document.getElementById('currentMenuLabel').textContent = 'GAS_API_URLを設定してください';
+        document.getElementById('statusText').textContent = 'URL未設定';
+        document.getElementById('currentMenuLabel').textContent = 'GAS_API_URL';
         setSyncState('error');
         return;
       }
@@ -832,7 +813,6 @@
         </svg>`;
     }
 
-    /* ===== GAS API 通信（CORS回避版） ===== */
     async function fetchState(silent) {
       setSyncState('syncing');
       try {
@@ -849,7 +829,7 @@
         applyState(json.state);
       } catch (err) {
         setSyncState('error');
-        if (!silent) showToast('通信エラー：電波状況を確認してください');
+        if (!silent) showToast('通信エラー');
       }
     }
 
@@ -882,19 +862,18 @@
         isBusy = false;
         setSyncState('error');
         renderUI();
-        showToast(err.message || '送信に失敗しました。もう一度押してください');
+        showToast(err.message || '送信エラー');
       }
     }
 
     function promptPasscode() {
-      const input = prompt('部内合言葉（パスコード）を入力してください');
+      const input = prompt('パスコード');
       if (input === null) return false;
       savedPasscode = input.trim();
       localStorage.setItem('yacht470_passcode', savedPasscode);
       return true;
     }
 
-    /* ===== 季節壁紙 ===== */
     function detectCurrentSeason() {
       const m = new Date().getMonth() + 1;
       if (m >= 3 && m <= 5) return 'spring';
@@ -908,10 +887,6 @@
       seasonPref = SEASONS[(idx + 1) % SEASONS.length];
       localStorage.setItem('yacht470_season', seasonPref);
       applySeasonTheme();
-      const actual = seasonPref === 'auto' ? detectCurrentSeason() : seasonPref;
-      showToast(seasonPref === 'auto'
-        ? `季節テーマ：自動（${SEASON_META[actual].label}）`
-        : `季節テーマ：${SEASON_META[actual].icon} ${SEASON_META[actual].label}`);
     }
 
     function applySeasonTheme() {
@@ -954,7 +929,6 @@
       layer.innerHTML = html;
     }
 
-    /* ===== 状態反映＆UI描画 ===== */
     function applyState(state) {
       appState = state;
       serverTimeOffset = state.serverNowMs - Date.now();
@@ -963,7 +937,7 @@
       (state.recentLogs || []).forEach(l => { logsById[l.id] = l; });
 
       if (state.activeSession) {
-        selectedMenu = state.activeSession.menu === '未設定' ? '' : state.activeSession.menu;
+        selectedMenu = state.activeSession.menu === '未指定' ? '' : state.activeSession.menu;
       }
       renderUI();
       if (state.notice) showToast(state.notice);
@@ -978,27 +952,20 @@
       const menuLabel = document.getElementById('currentMenuLabel');
       const startSub = document.getElementById('startTimeSub');
       const sw = document.getElementById('toggleSwitch');
-      const hint = document.getElementById('switchHint');
-      const menuSubNote = document.getElementById('menuSubNote');
       const quickNextBtn = document.getElementById('quickNextBtn');
 
       if (isRec) {
-        const activeMenu = appState.activeSession.menu;
-        statusText.textContent = '計測中！';
-        menuLabel.textContent = activeMenu === '未設定' ? 'メニュー未設定（あとで選択）' : activeMenu;
-        startSub.textContent = `開始時刻：${appState.activeSession.startText}`;
+        statusText.textContent = '計測中';
+        menuLabel.textContent = appState.activeSession.menu;
+        startSub.textContent = `${appState.activeSession.startText} 〜`;
         sw.classList.add('on');
         sw.setAttribute('aria-checked', 'true');
-        hint.textContent = 'スイッチで終了 ／ 黄色ボタンで次の練習へ';
-        menuSubNote.textContent = '計測中は誤操作防止のためロック中';
       } else {
         statusText.textContent = '待機中';
-        menuLabel.textContent = selectedMenu || 'メニュー未選択（そのまま開始OK）';
-        startSub.textContent = selectedMenu ? `「${selectedMenu}」でスタート準備OK` : '海上で急ぐときはこのままスイッチを押せます';
+        menuLabel.textContent = selectedMenu || '未指定';
+        startSub.textContent = '';
         sw.classList.remove('on');
         sw.setAttribute('aria-checked', 'false');
-        hint.textContent = '470スイッチをタップして計測スタート';
-        menuSubNote.textContent = 'タップで選択・再タップで解除';
         document.getElementById('timerDisplay').textContent = '00:00:00';
       }
 
@@ -1008,7 +975,7 @@
       const banner = document.getElementById('unassignedBanner');
       if (appState.unassignedCount > 0) {
         document.getElementById('unassignedText').textContent =
-          `⚠ メニュー未設定の記録が ${appState.unassignedCount} 件あります`;
+          `⚠ 未指定 ${appState.unassignedCount}件`;
         banner.classList.add('show');
       } else {
         banner.classList.remove('show');
@@ -1031,7 +998,7 @@
       const timeStr = `${h}:${m}:${s}`;
       document.getElementById('timerDisplay').textContent = timeStr;
       document.getElementById('recTopText').textContent =
-        `計測中：${appState.activeSession.menu}（${timeStr}）`;
+        `${appState.activeSession.menu}  ${timeStr}`;
     }
 
     function renderMenus(isRec) {
@@ -1055,8 +1022,9 @@
     }
 
     function renderLogCard(log, showDate) {
-      const cls = 'list-item clickable' + (log.isUnassigned ? ' unassigned' : '');
-      const badge = log.isUnassigned ? '<span class="pill-unassigned">未設定・タップで選択</span>' : '';
+      const isPending = Boolean(log.isPendingUnassigned);
+      const cls = 'list-item clickable' + (isPending ? ' unassigned' : '');
+      const badge = isPending ? '<span class="pill-unassigned">未指定</span>' : '';
       const datePart = showDate ? `${log.dateLabel} ` : '';
       return `
         <div class="${cls}" onclick="openEditModal('${escapeAttr(log.id)}')">
@@ -1066,16 +1034,16 @@
           </div>
           <div class="item-right">
             <div class="item-time">${log.durationText}</div>
-            <span class="edit-tag">タップで修正 ›</span>
+            <span class="chevron">›</span>
           </div>
         </div>`;
     }
 
     function renderTodayLogs() {
       const el = document.getElementById('panelToday');
-      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 計測忘れを手動で追加する</button>`;
+      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 手動追加</button>`;
       if (!appState.todayLogs || appState.todayLogs.length === 0) {
-        el.innerHTML = addBtn + '<div class="empty-msg">今日の完了記録はまだありません</div>';
+        el.innerHTML = addBtn + '<div class="empty-msg">記録なし</div>';
         return;
       }
       el.innerHTML = addBtn + appState.todayLogs.map(l => renderLogCard(l, false)).join('');
@@ -1083,9 +1051,9 @@
 
     function renderHistoryLogs() {
       const el = document.getElementById('panelHistory');
-      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 計測忘れを手動で追加する</button>`;
+      const addBtn = `<button type="button" class="add-manual-btn" onclick="openAddModal()">＋ 手動追加</button>`;
       if (!appState.recentLogs || appState.recentLogs.length === 0) {
-        el.innerHTML = addBtn + '<div class="empty-msg">記録がまだありません</div>';
+        el.innerHTML = addBtn + '<div class="empty-msg">記録なし</div>';
         return;
       }
       el.innerHTML = addBtn + appState.recentLogs.map(l => renderLogCard(l, true)).join('');
@@ -1095,14 +1063,14 @@
       const el = document.getElementById('panelSummary');
       const header = `
         <div class="total-banner">
-          <span>全体累計（${appState.totalCount}回）</span>
+          <span>合計（${appState.totalCount}回）</span>
           <span>${appState.totalTimeDisplay}</span>
         </div>`;
       const rows = appState.summary.map(item => `
         <div class="list-item">
           <div>
             <div class="item-name">${escapeHtml(item.menu)}</div>
-            <div class="item-sub">${item.count}回実施（${item.hours}時間）</div>
+            <div class="item-sub">${item.count}回（${item.hours}h）</div>
           </div>
           <div class="item-right">
             <div class="item-time">${item.timeText}</div>
@@ -1111,12 +1079,11 @@
       el.innerHTML = header + rows;
     }
 
-    /* ===== メイン操作 ===== */
     function handleSwitchClick() {
       if (isBusy || !appState) return;
       if (navigator.vibrate) navigator.vibrate(25);
       if (!appState.activeSession) {
-        callApiPost({ action: 'start', menuName: selectedMenu || '未設定' });
+        callApiPost({ action: 'start', menuName: selectedMenu || '未指定' });
       } else {
         callApiPost({ action: 'stop' });
       }
@@ -1130,13 +1097,12 @@
 
     function handleCancel() {
       if (isBusy || !appState || !appState.activeSession) return;
-      if (!confirm(`「${appState.activeSession.menu}」の計測を記録せず取り消しますか？`)) return;
+      if (!confirm('計測を取り消しますか？')) return;
       callApiPost({ action: 'cancel' });
     }
 
-    /* ===== モーダル ===== */
     function openFirstUnassigned() {
-      const target = (appState.recentLogs || []).find(l => l.isUnassigned);
+      const target = (appState.recentLogs || []).find(l => l.isPendingUnassigned);
       if (target) openEditModal(target.id);
       else switchTab('history');
     }
@@ -1146,10 +1112,9 @@
       if (!log) return;
       modalMode = 'edit';
       modalEditId = id;
-      modalSelectedMenu = log.isUnassigned ? '' : log.menu;
+      modalSelectedMenu = log.menu === '未指定' ? '' : log.menu;
 
-      document.getElementById('modalTitle').textContent =
-        log.isUnassigned ? 'メニューを選んで確定' : '記録を修正';
+      document.getElementById('modalTitle').textContent = '編集';
       document.getElementById('editDate').value = log.dateStr;
       document.getElementById('editStart').value = log.startTimeStr;
       document.getElementById('editEnd').value = log.endTimeStr;
@@ -1171,7 +1136,7 @@
       const startH = String(prev.getHours()).padStart(2, '0');
       const startM = String(prev.getMinutes()).padStart(2, '0');
 
-      document.getElementById('modalTitle').textContent = '計測忘れを手動で追加';
+      document.getElementById('modalTitle').textContent = '手動追加';
       document.getElementById('editDate').value = appState.todayStr || '';
       document.getElementById('editStart').value = `${startH}:${startM}`;
       document.getElementById('editEnd').value = `${endH}:${endM}`;
@@ -1203,9 +1168,9 @@
       const startTimeStr = document.getElementById('editStart').value;
       const endTimeStr = document.getElementById('editEnd').value;
 
-      if (!modalSelectedMenu) return showToast('練習メニューを1つ選んでください');
-      if (!dateStr || !startTimeStr || !endTimeStr) return showToast('日付と開始・終了時刻を入力してください');
-      if (endTimeStr <= startTimeStr) return showToast('終了時刻は開始時刻より後にしてください');
+      if (!modalSelectedMenu) return showToast('メニューを選択してください');
+      if (!dateStr || !startTimeStr || !endTimeStr) return showToast('日付・時刻を入力してください');
+      if (endTimeStr <= startTimeStr) return showToast('終了は開始より後にしてください');
 
       const payload = {
         id: modalEditId,
@@ -1220,7 +1185,7 @@
 
     function deleteFromModal() {
       if (isBusy || modalMode !== 'edit') return;
-      if (!confirm('この練習記録を完全に削除しますか？')) return;
+      if (!confirm('削除しますか？')) return;
       const id = modalEditId;
       closeModal();
       callApiPost({ action: 'delete', id: id });
@@ -1254,7 +1219,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function escapeHtml(str) {
