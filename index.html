@@ -4,8 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>470 練習タイマー</title>
-  <link rel="icon" href="./470logo.png">
-  <link rel="apple-touch-icon" href="./470logo.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-470.png">
+  <link rel="apple-touch-icon" href="./icon-470.png">
+  <meta name="theme-color" content="#1B2A59">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="470タイマー">
   <style>
     :root {
       --accent: #2563EB;
@@ -759,7 +763,6 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ★ここにGASの「ウェブアプリURL（/exec で終わるURL）」を貼り付けてください
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx96rsUK4Gjg09YPbhppGIbsQ2SvvmB3HnvEoF0xXYCseSRMAlUNTiHg2bQzElgryyS/exec';
 
     let appState = null;
