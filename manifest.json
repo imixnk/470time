@@ -1,0 +1,16 @@
+{
+  "name": "470 練習タイマー",
+  "short_name": "470タイマー",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EFF6FF",
+  "theme_color": "#1B2A59",
+  "icons": [
+    {
+      "src": "./icon-470.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
